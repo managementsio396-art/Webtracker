@@ -1,0 +1,1057 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WebCraft Pro — Sites Web & Automatisations</title>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Rajdhani:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --black: #050505;
+      --dark: #0d0d0d;
+      --dark2: #141414;
+      --red: #c8102e;
+      --red2: #e8112e;
+      --red-glow: #ff1a3a;
+      --red-dim: #7a0a1b;
+      --white: #f5f0f0;
+      --gray: #999;
+      --light: #d4cccc;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--black);
+      color: var(--white);
+      font-family: 'Rajdhani', sans-serif;
+      font-size: 17px;
+      overflow-x: hidden;
+    }
+
+    /* ─── CURSOR ─────────────────────────────── */
+    body { cursor: none; }
+    #cursor {
+      position: fixed; width: 12px; height: 12px;
+      border-radius: 50%; background: var(--red);
+      pointer-events: none; z-index: 9999;
+      transform: translate(-50%, -50%);
+      transition: transform .1s, background .2s;
+      mix-blend-mode: screen;
+    }
+    #cursor-ring {
+      position: fixed; width: 36px; height: 36px;
+      border-radius: 50%; border: 1px solid var(--red-dim);
+      pointer-events: none; z-index: 9998;
+      transform: translate(-50%, -50%);
+      transition: transform .18s ease, width .2s, height .2s, border-color .2s;
+    }
+    a:hover ~ #cursor, button:hover ~ #cursor { transform: translate(-50%,-50%) scale(2); }
+
+    /* ─── NOISE OVERLAY ───────────────────────── */
+    body::before {
+      content: '';
+      position: fixed; inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='1'/%3E%3C/svg%3E");
+      opacity: .03; pointer-events: none; z-index: 1000;
+    }
+
+    /* ─── SCROLLBAR ───────────────────────────── */
+    ::-webkit-scrollbar { width: 4px; }
+    ::-webkit-scrollbar-track { background: var(--dark); }
+    ::-webkit-scrollbar-thumb { background: var(--red); }
+
+    /* ─── NAVBAR ──────────────────────────────── */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 900;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 18px 5%;
+      background: linear-gradient(to bottom, rgba(5,5,5,.98), transparent);
+      border-bottom: 1px solid rgba(200,16,46,.15);
+    }
+    .logo {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 2rem; letter-spacing: 3px;
+      color: var(--white);
+      text-decoration: none;
+    }
+    .logo span { color: var(--red); }
+    .nav-links {
+      display: flex; gap: 36px; list-style: none;
+    }
+    .nav-links a {
+      color: var(--light); text-decoration: none;
+      font-family: 'Rajdhani', sans-serif;
+      font-weight: 600; font-size: .9rem;
+      letter-spacing: 2px; text-transform: uppercase;
+      position: relative; transition: color .2s;
+    }
+    .nav-links a::after {
+      content: ''; position: absolute; bottom: -4px; left: 0;
+      width: 0; height: 1px; background: var(--red);
+      transition: width .3s;
+    }
+    .nav-links a:hover { color: var(--red); }
+    .nav-links a:hover::after { width: 100%; }
+    .nav-cta {
+      background: var(--red); color: var(--white) !important;
+      padding: 8px 22px; border-radius: 2px;
+      letter-spacing: 2px; font-weight: 700 !important;
+      transition: background .2s, box-shadow .2s !important;
+    }
+    .nav-cta:hover {
+      background: var(--red2) !important;
+      box-shadow: 0 0 20px rgba(200,16,46,.5) !important;
+    }
+    .nav-cta::after { display: none !important; }
+
+    /* ─── HERO ────────────────────────────────── */
+    #hero {
+      min-height: 100vh;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      text-align: center;
+      padding: 120px 5% 80px;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero-bg {
+      position: absolute; inset: 0;
+      background:
+        radial-gradient(ellipse 80% 60% at 50% 40%, rgba(200,16,46,.13) 0%, transparent 70%),
+        radial-gradient(ellipse 40% 40% at 80% 80%, rgba(200,16,46,.06) 0%, transparent 60%),
+        linear-gradient(180deg, #0d0d0d 0%, #050505 100%);
+    }
+    .hero-grid {
+      position: absolute; inset: 0;
+      background-image:
+        linear-gradient(rgba(200,16,46,.06) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(200,16,46,.06) 1px, transparent 1px);
+      background-size: 60px 60px;
+      mask-image: radial-gradient(ellipse at center, black 30%, transparent 75%);
+    }
+    .hero-badge {
+      display: inline-block;
+      background: rgba(200,16,46,.1); border: 1px solid rgba(200,16,46,.4);
+      color: var(--red2); font-size: .75rem; letter-spacing: 3px;
+      text-transform: uppercase; font-family: 'Space Mono', monospace;
+      padding: 6px 18px; border-radius: 2px; margin-bottom: 32px;
+      animation: fadeDown .8s both;
+    }
+    .hero-title {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(4rem, 10vw, 9rem);
+      line-height: .92;
+      letter-spacing: 4px;
+      animation: fadeDown .9s .1s both;
+    }
+    .hero-title .line2 { color: var(--red); display: block; }
+    .hero-sub {
+      margin-top: 24px;
+      font-size: 1.15rem; color: var(--gray); max-width: 560px;
+      line-height: 1.7; letter-spacing: .5px;
+      animation: fadeDown .9s .2s both;
+    }
+    .hero-sub strong { color: var(--light); }
+    .hero-actions {
+      margin-top: 48px;
+      display: flex; gap: 16px; flex-wrap: wrap; justify-content: center;
+      animation: fadeDown .9s .3s both;
+    }
+    .btn-primary {
+      background: var(--red); color: var(--white);
+      padding: 14px 36px; border: none; border-radius: 2px;
+      font-family: 'Rajdhani', sans-serif;
+      font-size: 1rem; font-weight: 700; letter-spacing: 2px;
+      text-transform: uppercase; text-decoration: none;
+      cursor: pointer;
+      transition: background .2s, box-shadow .3s, transform .2s;
+      display: inline-block;
+    }
+    .btn-primary:hover {
+      background: var(--red2);
+      box-shadow: 0 0 30px rgba(232,17,46,.5);
+      transform: translateY(-2px);
+    }
+    .btn-outline {
+      background: transparent; color: var(--light);
+      padding: 13px 36px; border: 1px solid rgba(200,16,46,.4);
+      border-radius: 2px;
+      font-family: 'Rajdhani', sans-serif;
+      font-size: 1rem; font-weight: 600; letter-spacing: 2px;
+      text-transform: uppercase; text-decoration: none;
+      cursor: pointer;
+      transition: border-color .2s, color .2s, box-shadow .2s;
+      display: inline-block;
+    }
+    .btn-outline:hover {
+      border-color: var(--red2); color: var(--red2);
+      box-shadow: 0 0 20px rgba(200,16,46,.15);
+    }
+    .hero-stats {
+      margin-top: 72px;
+      display: flex; gap: 60px; justify-content: center; flex-wrap: wrap;
+      animation: fadeDown .9s .4s both;
+    }
+    .stat { text-align: center; }
+    .stat-num {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 2.8rem; color: var(--red); line-height: 1;
+    }
+    .stat-label {
+      font-size: .75rem; color: var(--gray); letter-spacing: 2px;
+      text-transform: uppercase; font-family: 'Space Mono', monospace;
+      margin-top: 4px;
+    }
+    .scroll-hint {
+      position: absolute; bottom: 32px; left: 50%;
+      transform: translateX(-50%);
+      display: flex; flex-direction: column; align-items: center; gap: 8px;
+      color: var(--red-dim); font-size: .7rem; letter-spacing: 2px;
+      text-transform: uppercase; font-family: 'Space Mono', monospace;
+      animation: bounce 2s infinite;
+    }
+    .scroll-hint::after {
+      content: ''; width: 1px; height: 40px;
+      background: linear-gradient(var(--red-dim), transparent);
+    }
+
+    /* ─── SECTION BASE ────────────────────────── */
+    section { padding: 100px 5%; position: relative; }
+    .section-label {
+      font-family: 'Space Mono', monospace;
+      font-size: .7rem; letter-spacing: 4px; color: var(--red);
+      text-transform: uppercase; margin-bottom: 12px;
+    }
+    .section-title {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(2.5rem, 5vw, 4.5rem);
+      letter-spacing: 3px; line-height: 1;
+    }
+    .section-sub {
+      color: var(--gray); font-size: 1.05rem;
+      max-width: 580px; margin-top: 14px; line-height: 1.7;
+    }
+    .section-header { margin-bottom: 64px; }
+    .divider {
+      width: 60px; height: 3px;
+      background: linear-gradient(90deg, var(--red), transparent);
+      margin: 20px 0;
+    }
+
+    /* ─── SERVICES ────────────────────────────── */
+    #services { background: var(--dark); }
+    .services-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 24px;
+    }
+    .service-card {
+      background: var(--dark2);
+      border: 1px solid rgba(200,16,46,.12);
+      border-radius: 4px; padding: 40px 36px;
+      position: relative; overflow: hidden;
+      transition: border-color .3s, transform .3s, box-shadow .3s;
+    }
+    .service-card::before {
+      content: ''; position: absolute;
+      top: 0; left: 0; right: 0; height: 2px;
+      background: linear-gradient(90deg, transparent, var(--red), transparent);
+      opacity: 0; transition: opacity .3s;
+    }
+    .service-card:hover {
+      border-color: rgba(200,16,46,.4);
+      transform: translateY(-4px);
+      box-shadow: 0 20px 50px rgba(0,0,0,.5), 0 0 30px rgba(200,16,46,.08);
+    }
+    .service-card:hover::before { opacity: 1; }
+    .service-icon {
+      font-size: 2.2rem; margin-bottom: 20px;
+      display: inline-block;
+    }
+    .service-name {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1.9rem; letter-spacing: 2px;
+      margin-bottom: 12px;
+    }
+    .service-price {
+      font-family: 'Space Mono', monospace;
+      font-size: 1.1rem; color: var(--red);
+      margin-bottom: 16px; font-weight: 700;
+    }
+    .service-desc {
+      color: var(--gray); line-height: 1.7;
+      font-size: .95rem; margin-bottom: 24px;
+    }
+    .service-features {
+      list-style: none; display: flex; flex-direction: column; gap: 8px;
+    }
+    .service-features li {
+      display: flex; align-items: flex-start; gap: 10px;
+      font-size: .9rem; color: var(--light);
+    }
+    .service-features li::before {
+      content: '▸'; color: var(--red); flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    /* ─── PACKS ───────────────────────────────── */
+    #packs { background: var(--black); }
+    .packs-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 28px;
+    }
+    .pack-card {
+      background: var(--dark2);
+      border: 1px solid rgba(200,16,46,.15);
+      border-radius: 4px; padding: 44px 36px;
+      position: relative; overflow: hidden;
+      transition: transform .3s, box-shadow .3s, border-color .3s;
+    }
+    .pack-card.featured {
+      border-color: var(--red);
+      background: linear-gradient(160deg, #1a0508 0%, #0d0d0d 60%);
+      box-shadow: 0 0 40px rgba(200,16,46,.15);
+    }
+    .pack-card:hover {
+      transform: translateY(-6px);
+      box-shadow: 0 24px 60px rgba(0,0,0,.6), 0 0 40px rgba(200,16,46,.12);
+    }
+    .pack-badge {
+      position: absolute; top: 20px; right: 20px;
+      background: var(--red); color: var(--white);
+      font-family: 'Space Mono', monospace;
+      font-size: .65rem; letter-spacing: 2px;
+      padding: 4px 12px; border-radius: 2px;
+      text-transform: uppercase;
+    }
+    .pack-diamond { font-size: 1.3rem; margin-bottom: 8px; }
+    .pack-name {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 2.2rem; letter-spacing: 2px;
+      line-height: 1; margin-bottom: 8px;
+    }
+    .pack-tagline {
+      color: var(--red); font-size: .8rem;
+      letter-spacing: 2px; text-transform: uppercase;
+      font-family: 'Space Mono', monospace;
+      margin-bottom: 24px;
+    }
+    .pack-price-block { margin-bottom: 28px; }
+    .pack-old-price {
+      color: var(--gray); text-decoration: line-through;
+      font-family: 'Space Mono', monospace; font-size: .85rem;
+    }
+    .pack-price {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 3.2rem; color: var(--red); line-height: 1;
+      letter-spacing: 1px;
+    }
+    .pack-price sup { font-size: 1.5rem; vertical-align: super; }
+    .pack-price-note {
+      font-size: .75rem; color: var(--gray);
+      font-family: 'Space Mono', monospace;
+      margin-top: 4px;
+    }
+    .pack-includes {
+      border-top: 1px solid rgba(200,16,46,.15);
+      padding-top: 24px; margin-top: 8px;
+      margin-bottom: 28px;
+    }
+    .pack-includes-title {
+      font-size: .7rem; letter-spacing: 3px; color: var(--gray);
+      text-transform: uppercase; font-family: 'Space Mono', monospace;
+      margin-bottom: 14px;
+    }
+    .pack-items {
+      list-style: none; display: flex; flex-direction: column; gap: 10px;
+    }
+    .pack-items li {
+      display: flex; align-items: flex-start; gap: 10px;
+      font-size: .9rem; color: var(--light); line-height: 1.4;
+    }
+    .pack-items li .check { color: var(--red); flex-shrink: 0; }
+    .pack-savings {
+      background: rgba(200,16,46,.08); border: 1px solid rgba(200,16,46,.2);
+      border-radius: 2px; padding: 10px 16px;
+      font-family: 'Space Mono', monospace; font-size: .75rem;
+      color: var(--red2); text-align: center; margin-bottom: 16px;
+    }
+    .pack-recurring {
+      display: flex; align-items: flex-start; gap: 10px;
+      background: rgba(255,255,255,.03); border: 1px solid rgba(255,255,255,.08);
+      border-radius: 2px; padding: 12px 14px; margin-bottom: 20px;
+      font-size: .82rem; color: var(--light); line-height: 1.5;
+    }
+    .pack-recurring strong { color: var(--white); }
+    .recurring-icon { font-size: 1rem; flex-shrink: 0; margin-top: 1px; }
+
+    /* ─── AUTOMATISATION ──────────────────────── */
+    #automation { background: var(--dark); }
+    .auto-layout {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 60px;
+      align-items: center;
+    }
+    .auto-visual {
+      position: relative; height: 360px;
+    }
+    .flow-box {
+      position: absolute;
+      background: var(--dark2); border: 1px solid rgba(200,16,46,.2);
+      border-radius: 4px; padding: 14px 20px;
+      font-family: 'Space Mono', monospace; font-size: .78rem;
+      color: var(--light); white-space: nowrap;
+      transition: border-color .3s;
+    }
+    .flow-box:hover { border-color: var(--red); color: var(--red); }
+    .flow-box.red-box {
+      background: rgba(200,16,46,.08);
+      border-color: rgba(200,16,46,.5);
+      color: var(--red);
+    }
+    .flow-line {
+      position: absolute; background: linear-gradient(90deg, var(--red-dim), var(--red));
+      height: 1px;
+    }
+    .flow-dot {
+      position: absolute; width: 6px; height: 6px;
+      border-radius: 50%; background: var(--red);
+      animation: pulse-dot 1.8s infinite;
+    }
+    .auto-price-block {
+      background: var(--dark2); border: 1px solid rgba(200,16,46,.2);
+      border-radius: 4px; padding: 28px 24px; margin-top: 28px;
+      display: flex; gap: 32px; flex-wrap: wrap;
+    }
+    .auto-price-item { text-align: center; }
+    .auto-price-num {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 2.4rem; color: var(--red); line-height: 1;
+    }
+    .auto-price-label {
+      font-family: 'Space Mono', monospace;
+      font-size: .65rem; color: var(--gray); letter-spacing: 2px;
+      text-transform: uppercase; margin-top: 4px;
+    }
+    .auto-separator {
+      width: 1px; background: rgba(200,16,46,.2); align-self: stretch;
+    }
+
+    /* ─── FAQ ─────────────────────────────────── */
+    #faq { background: var(--black); }
+    .faq-list { max-width: 780px; }
+    .faq-item {
+      border-bottom: 1px solid rgba(200,16,46,.12);
+    }
+    .faq-question {
+      width: 100%; background: none; border: none;
+      color: var(--white); text-align: left;
+      padding: 24px 0; cursor: pointer;
+      display: flex; justify-content: space-between; align-items: center;
+      font-family: 'Rajdhani', sans-serif;
+      font-size: 1.1rem; font-weight: 600;
+      letter-spacing: .5px; transition: color .2s;
+    }
+    .faq-question:hover { color: var(--red); }
+    .faq-icon {
+      width: 24px; height: 24px; border-radius: 50%;
+      border: 1px solid rgba(200,16,46,.4);
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0; font-size: 1rem; color: var(--red);
+      transition: transform .3s, background .2s;
+    }
+    .faq-item.open .faq-icon {
+      transform: rotate(45deg);
+      background: var(--red); border-color: var(--red); color: var(--white);
+    }
+    .faq-answer {
+      max-height: 0; overflow: hidden;
+      transition: max-height .4s ease, padding .3s;
+      color: var(--gray); line-height: 1.8; font-size: .95rem;
+    }
+    .faq-item.open .faq-answer { max-height: 300px; padding-bottom: 24px; }
+
+    /* ─── CTA SECTION ─────────────────────────── */
+    #contact {
+      background: linear-gradient(135deg, #0d0d0d 0%, #150306 50%, #0d0d0d 100%);
+      text-align: center; padding: 120px 5%;
+      border-top: 1px solid rgba(200,16,46,.2);
+      position: relative; overflow: hidden;
+    }
+    #contact::before {
+      content: '';
+      position: absolute; inset: 0;
+      background: radial-gradient(ellipse 60% 60% at 50% 50%, rgba(200,16,46,.08) 0%, transparent 70%);
+    }
+    .cta-title {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(3rem, 7vw, 6rem);
+      letter-spacing: 4px; line-height: 1;
+      margin-bottom: 20px;
+      position: relative;
+    }
+    .cta-sub {
+      color: var(--gray); font-size: 1.1rem;
+      max-width: 500px; margin: 0 auto 48px;
+      line-height: 1.7; position: relative;
+    }
+    .cta-phone-btn {
+      display: inline-flex; align-items: center; gap: 14px;
+      background: var(--red); color: var(--white);
+      padding: 18px 48px; border-radius: 2px;
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1.6rem; letter-spacing: 3px;
+      text-decoration: none;
+      transition: background .2s, box-shadow .3s, transform .2s;
+      position: relative;
+      animation: glow-pulse 2.5s infinite;
+    }
+    .cta-phone-btn:hover {
+      background: var(--red2);
+      box-shadow: 0 0 50px rgba(232,17,46,.6);
+      transform: translateY(-3px);
+      animation: none;
+    }
+    .cta-phone-btn .phone-icon { font-size: 1.4rem; }
+    .cta-note {
+      margin-top: 24px; color: var(--gray);
+      font-family: 'Space Mono', monospace; font-size: .7rem;
+      letter-spacing: 2px; text-transform: uppercase;
+      position: relative;
+    }
+
+    /* ─── FOOTER ──────────────────────────────── */
+    footer {
+      background: var(--dark); padding: 40px 5%;
+      border-top: 1px solid rgba(200,16,46,.1);
+      display: flex; justify-content: space-between; align-items: center;
+      flex-wrap: wrap; gap: 20px;
+    }
+    .footer-logo {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1.6rem; letter-spacing: 3px; color: var(--white);
+    }
+    .footer-logo span { color: var(--red); }
+    .footer-copy {
+      color: var(--gray); font-size: .8rem;
+      font-family: 'Space Mono', monospace;
+    }
+    .footer-links {
+      display: flex; gap: 24px; list-style: none;
+    }
+    .footer-links a {
+      color: var(--gray); text-decoration: none; font-size: .8rem;
+      font-family: 'Space Mono', monospace;
+      transition: color .2s;
+    }
+    .footer-links a:hover { color: var(--red); }
+
+    /* ─── STICKY CTA ──────────────────────────── */
+    .sticky-cta {
+      position: fixed; bottom: 28px; right: 28px; z-index: 800;
+      background: var(--red); color: var(--white);
+      padding: 14px 24px; border-radius: 2px;
+      font-family: 'Rajdhani', sans-serif;
+      font-size: .9rem; font-weight: 700; letter-spacing: 2px;
+      text-transform: uppercase; text-decoration: none;
+      display: flex; align-items: center; gap: 10px;
+      box-shadow: 0 8px 30px rgba(200,16,46,.4);
+      transition: background .2s, box-shadow .2s, transform .2s;
+    }
+    .sticky-cta:hover {
+      background: var(--red2);
+      box-shadow: 0 12px 40px rgba(200,16,46,.6);
+      transform: translateY(-2px);
+    }
+    .sticky-cta .dot {
+      width: 8px; height: 8px; border-radius: 50%;
+      background: #4fffb0;
+      animation: pulse-dot 1.5s infinite;
+    }
+
+    /* ─── ANIMATIONS ──────────────────────────── */
+    @keyframes fadeDown {
+      from { opacity: 0; transform: translateY(-20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes bounce {
+      0%, 100% { transform: translateX(-50%) translateY(0); }
+      50% { transform: translateX(-50%) translateY(8px); }
+    }
+    @keyframes pulse-dot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: .5; transform: scale(.7); }
+    }
+    @keyframes glow-pulse {
+      0%, 100% { box-shadow: 0 0 20px rgba(200,16,46,.3); }
+      50% { box-shadow: 0 0 45px rgba(200,16,46,.7); }
+    }
+
+    /* ─── REVEAL ANIMATION ───────────────────── */
+    .reveal {
+      opacity: 0; transform: translateY(30px);
+      transition: opacity .7s ease, transform .7s ease;
+    }
+    .reveal.visible { opacity: 1; transform: translateY(0); }
+
+    /* ─── RESPONSIVE ──────────────────────────── */
+    @media (max-width: 900px) {
+      .auto-layout { grid-template-columns: 1fr; }
+      .auto-visual { display: none; }
+      .nav-links { display: none; }
+    }
+    @media (max-width: 600px) {
+      .hero-stats { gap: 32px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- Custom cursor -->
+<div id="cursor"></div>
+<div id="cursor-ring"></div>
+
+<!-- Sticky CTA -->
+<a href="tel:+33784619659" class="sticky-cta">
+  <span class="dot"></span>
+  Appeler maintenant
+</a>
+
+<!-- ─── NAVBAR ─────────────────────────── -->
+<nav>
+  <a class="logo" href="#"><span>WEB</span>CRAFT<span>.</span></a>
+  <ul class="nav-links">
+    <li><a href="#services">Services</a></li>
+    <li><a href="#packs">Packs</a></li>
+    <li><a href="#automation">Automatisation</a></li>
+    <li><a href="#faq">FAQ</a></li>
+    <li><a href="#contact" class="nav-cta">Contact</a></li>
+  </ul>
+</nav>
+
+<!-- ─── HERO ──────────────────────────── -->
+<section id="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-grid"></div>
+  <div class="hero-badge">🔥 Développeur Web & Automatisation n8n</div>
+  <h1 class="hero-title">
+    Votre présence<br>
+    <span class="line2">en ligne.</span>
+  </h1>
+  <p class="hero-sub">
+    Sites vitrines, sites avec formulaire & panel admin, et automatisations d'entreprise sur mesure. 
+    <strong>Des solutions digitales performantes à prix fixe.</strong>
+  </p>
+  <div class="hero-actions">
+    <a href="#packs" class="btn-primary">Voir les offres</a>
+    <a href="#contact" class="btn-outline">Prendre contact</a>
+  </div>
+  <div class="hero-stats">
+    <div class="stat"><div class="stat-num">48H</div><div class="stat-label">Délai moyen</div></div>
+    <div class="stat"><div class="stat-num">100%</div><div class="stat-label">Sur mesure</div></div>
+    <div class="stat"><div class="stat-num">3</div><div class="stat-label">Formules claires</div></div>
+  </div>
+  <div class="scroll-hint">Découvrir</div>
+</section>
+
+<!-- ─── SERVICES ──────────────────────── -->
+<section id="services">
+  <div class="section-header reveal">
+    <div class="section-label">// Ce que je propose</div>
+    <h2 class="section-title">Mes Services</h2>
+    <div class="divider"></div>
+    <p class="section-sub">Des solutions web et d'automatisation adaptées à chaque besoin, avec un tarif transparent et sans surprise.</p>
+  </div>
+  <div class="services-grid">
+
+    <div class="service-card reveal">
+      <div class="service-icon">🖥️</div>
+      <div class="service-name">Site Vitrine</div>
+      <div class="service-price">300 €</div>
+      <p class="service-desc">Un site vitrine professionnel, rapide et optimisé pour présenter votre activité et attirer des clients.</p>
+      <ul class="service-features">
+        <li>Design sur mesure responsive</li>
+        <li>Optimisation SEO de base</li>
+        <li>Jusqu'à 5 sections</li>
+        <li>Hébergement et déploiement inclus</li>
+        <li>Livraison en 48–72h</li>
+      </ul>
+    </div>
+
+    <div class="service-card reveal">
+      <div class="service-icon">⚙️</div>
+      <div class="service-name">Site + Formulaire & Panel Admin</div>
+      <div class="service-price">650 €</div>
+      <p class="service-desc">Site complet avec formulaire de contact intégré et un espace d'administration pour gérer votre contenu.</p>
+      <ul class="service-features">
+        <li>Tout le contenu du site vitrine</li>
+        <li>Formulaire de contact fonctionnel</li>
+        <li>Panel d'administration sécurisé</li>
+        <li>Gestion des messages reçus</li>
+        <li>Interface intuitive, sans code</li>
+      </ul>
+    </div>
+
+    <div class="service-card reveal">
+      <div class="service-icon">🤖</div>
+      <div class="service-name">Automatisation n8n</div>
+      <div class="service-price">350 € + 250 € installation</div>
+      <p class="service-desc">Automatisez vos processus métier grâce à n8n : gain de temps, réduction d'erreurs, flux connectés entre vos outils.</p>
+      <ul class="service-features">
+        <li>Analyse de vos besoins d'automatisation</li>
+        <li>Développement de workflows n8n</li>
+        <li>Installation et configuration sur vos serveurs</li>
+        <li>Connexion à vos outils existants</li>
+        <li>Formation à la prise en main</li>
+      </ul>
+    </div>
+
+  </div>
+</section>
+
+<!-- ─── PACKS ──────────────────────────── -->
+<section id="packs">
+  <div class="section-header reveal">
+    <div class="section-label">// Offres groupées</div>
+    <h2 class="section-title">Les Packs</h2>
+    <div class="divider"></div>
+    <p class="section-sub">Combinez les services pour maximiser votre présence digitale. Plus vous prenez, plus vous économisez.</p>
+  </div>
+  <div class="packs-grid">
+
+    <!-- Pack 1 STARTER -->
+    <div class="pack-card reveal">
+      <div class="pack-diamond">💎</div>
+      <div class="pack-name">Pack Starter</div>
+      <div class="pack-tagline">Lancer son activité</div>
+      <div class="pack-price-block">
+        <div class="pack-old-price">Valeur : 500 €</div>
+        <div class="pack-price"><sup>€</sup>300</div>
+        <div class="pack-price-note">Paiement unique · Livraison 48h</div>
+      </div>
+      <div class="pack-recurring">
+        <span class="recurring-icon">🔄</span>
+        <span><strong>250 € / an</strong> — Hébergement, nom de domaine &amp; maintenance</span>
+      </div>
+      <div class="pack-includes">
+        <div class="pack-includes-title">Inclus dans ce pack</div>
+        <ul class="pack-items">
+          <li><span class="check">✦</span> Site vitrine professionnel</li>
+          <li><span class="check">✦</span> Design responsive sur mesure</li>
+          <li><span class="check">✦</span> Jusqu'à 5 sections de contenu</li>
+          <li><span class="check">✦</span> Optimisation SEO de base</li>
+          <li><span class="check">✦</span> Déploiement inclus</li>
+        </ul>
+      </div>
+      <a href="#contact" class="btn-outline" style="width:100%;text-align:center;">Choisir ce pack</a>
+    </div>
+
+    <!-- Pack 2 PREMIUM FEATURED -->
+    <div class="pack-card featured reveal">
+      <div class="pack-badge">⭐ Populaire</div>
+      <div class="pack-diamond">💎💎</div>
+      <div class="pack-name">Pack Premium</div>
+      <div class="pack-tagline">Site professionnel complet</div>
+      <div class="pack-price-block">
+        <div class="pack-old-price">Valeur : 1 000 €</div>
+        <div class="pack-price"><sup>€</sup>650</div>
+        <div class="pack-price-note">Paiement unique · Livraison 72h</div>
+      </div>
+      <div class="pack-recurring">
+        <span class="recurring-icon">🔄</span>
+        <span><strong>250 € / an</strong> — Hébergement, nom de domaine &amp; maintenance</span>
+      </div>
+      <div class="pack-includes">
+        <div class="pack-includes-title">Inclus dans ce pack</div>
+        <ul class="pack-items">
+          <li><span class="check">✦</span> Site vitrine complet (5+ sections)</li>
+          <li><span class="check">✦</span> Formulaire de contact avancé</li>
+          <li><span class="check">✦</span> Panel d'administration sécurisé</li>
+          <li><span class="check">✦</span> Gestion des soumissions</li>
+          <li><span class="check">✦</span> SEO optimisé</li>
+          <li><span class="check">✦</span> Support 30 jours</li>
+        </ul>
+      </div>
+      <a href="#contact" class="btn-primary" style="width:100%;text-align:center;">Choisir ce pack</a>
+    </div>
+
+    <!-- Pack 3 ELITE -->
+    <div class="pack-card reveal">
+      <div class="pack-diamond">💎💎💎</div>
+      <div class="pack-name">Pack Elite</div>
+      <div class="pack-tagline">Digitalisez votre entreprise</div>
+      <div class="pack-price-block">
+        <div class="pack-old-price">Valeur : 1 350 €</div>
+        <div class="pack-price"><sup>€</sup>1 000</div>
+        <div class="pack-price-note">Paiement unique · Livraison 5–7 jours</div>
+      </div>
+      <div class="pack-savings">🔥 Vous économisez 350 € sur ce pack</div>
+      <div class="pack-recurring">
+        <span class="recurring-icon">🔄</span>
+        <span><strong>350 € / mois</strong> — Automatisation n8n, hébergement, nom de domaine &amp; maintenance inclus</span>
+      </div>
+      <div class="pack-includes">
+        <div class="pack-includes-title">Inclus dans ce pack</div>
+        <ul class="pack-items">
+          <li><span class="check">✦</span> Site Premium complet (formulaire + admin)</li>
+          <li><span class="check">✦</span> 1 automatisation n8n sur mesure</li>
+          <li><span class="check">✦</span> Hébergement &amp; nom de domaine inclus</li>
+          <li><span class="check">✦</span> Maintenance complète incluse</li>
+          <li><span class="check">✦</span> Installation et configuration n8n</li>
+          <li><span class="check">✦</span> Support prioritaire 60 jours</li>
+        </ul>
+      </div>
+      <a href="#contact" class="btn-outline" style="width:100%;text-align:center;">Choisir ce pack</a>
+    </div>
+
+    <!-- Pack 4 BLACK DIAMOND -->
+    <div class="pack-card reveal">
+      <div class="pack-diamond">💎💎💎💎</div>
+      <div class="pack-name">Pack Black Diamond</div>
+      <div class="pack-tagline">Tout inclus, clé en main</div>
+      <div class="pack-price-block">
+        <div class="pack-old-price">Valeur : 2 500 €</div>
+        <div class="pack-price"><sup>€</sup>2 000</div>
+        <div class="pack-price-note">Paiement unique · Livraison 7–10 jours</div>
+      </div>
+      <div class="pack-savings">🔥 Vous économisez 500 € sur ce pack</div>
+      <div class="pack-recurring">
+        <span class="recurring-icon">🔄</span>
+        <span><strong>800 € / mois</strong> — Maintenance site, hébergement, nom de domaine &amp; 3 automatisations n8n inclus</span>
+      </div>
+      <div class="pack-includes">
+        <div class="pack-includes-title">Inclus dans ce pack</div>
+        <ul class="pack-items">
+          <li><span class="check">✦</span> Site Premium + panel admin complet</li>
+          <li><span class="check">✦</span> 3 automatisations n8n complètes</li>
+          <li><span class="check">✦</span> Hébergement &amp; nom de domaine inclus</li>
+          <li><span class="check">✦</span> Maintenance totale incluse</li>
+          <li><span class="check">✦</span> Dashboard de monitoring</li>
+          <li><span class="check">✦</span> Support VIP 90 jours</li>
+        </ul>
+      </div>
+      <a href="#contact" class="btn-primary" style="width:100%;text-align:center;">Choisir ce pack</a>
+    </div>
+
+  </div>
+</section>
+
+<!-- ─── AUTOMATISATION ─────────────────── -->
+<section id="automation">
+  <div class="auto-layout">
+    <div>
+      <div class="section-label reveal">// n8n Automation</div>
+      <h2 class="section-title reveal">Automatisez votre<br><span style="color:var(--red)">Business</span></h2>
+      <div class="divider reveal"></div>
+      <p class="section-sub reveal">
+        n8n est l'outil d'automatisation open-source le plus puissant du marché. Je conçois et installe des workflows sur mesure pour connecter vos applications, automatiser vos tâches répétitives et faire tourner votre business en pilote automatique.
+      </p>
+      <div class="auto-price-block reveal">
+        <div class="auto-price-item">
+          <div class="auto-price-num">350€</div>
+          <div class="auto-price-label">Développement</div>
+        </div>
+        <div class="auto-separator"></div>
+        <div class="auto-price-item">
+          <div class="auto-price-num">250€</div>
+          <div class="auto-price-label">Installation</div>
+        </div>
+        <div class="auto-separator"></div>
+        <div class="auto-price-item">
+          <div class="auto-price-num">600€</div>
+          <div class="auto-price-label">Pack complet</div>
+        </div>
+      </div>
+      <div style="margin-top:28px" class="reveal">
+        <ul class="service-features" style="gap:12px">
+          <li>Automatisation des emails, CRM, factures</li>
+          <li>Connexion entre vos logiciels (Notion, Airtable, Slack…)</li>
+          <li>Traitement automatique des formulaires</li>
+          <li>Alertes et rapports automatiques</li>
+          <li>Déployé directement sur votre infrastructure</li>
+        </ul>
+      </div>
+    </div>
+    <div class="auto-visual">
+      <!-- Decorative flow diagram -->
+      <div class="flow-box red-box" style="top:20px;left:50px">⚡ Trigger</div>
+      <div class="flow-box" style="top:100px;left:0px">📧 Email reçu</div>
+      <div class="flow-box" style="top:100px;right:0px">📋 Formulaire</div>
+      <div class="flow-box red-box" style="top:195px;left:50%;transform:translateX(-50%)">🔄 n8n Process</div>
+      <div class="flow-box" style="top:290px;left:0px">🗂️ CRM mis à jour</div>
+      <div class="flow-box" style="top:290px;right:0px">📲 Notification</div>
+      <div class="flow-dot" style="top:60px;left:120px;animation-delay:.3s"></div>
+      <div class="flow-dot" style="top:155px;left:220px;animation-delay:.9s"></div>
+      <div class="flow-dot" style="top:250px;left:140px;animation-delay:1.4s"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ─── FAQ ────────────────────────────── -->
+<section id="faq">
+  <div class="section-header reveal">
+    <div class="section-label">// Questions fréquentes</div>
+    <h2 class="section-title">FAQ</h2>
+    <div class="divider"></div>
+  </div>
+  <div class="faq-list reveal">
+
+    <div class="faq-item">
+      <button class="faq-question" onclick="toggleFaq(this)">
+        Quels sont les délais de livraison ?
+        <span class="faq-icon">+</span>
+      </button>
+      <div class="faq-answer">
+        Un site vitrine est livré en 48 à 72 heures après validation du brief. Un site avec formulaire et panel admin est livré sous 72 à 96 heures. Pour les automatisations n8n, comptez 5 à 10 jours selon la complexité du workflow.
+      </div>
+    </div>
+
+    <div class="faq-item">
+      <button class="faq-question" onclick="toggleFaq(this)">
+        Quels sont les modes de paiement acceptés ?
+        <span class="faq-icon">+</span>
+      </button>
+      <div class="faq-answer">
+        Je prends en charge les virements bancaires, PayPal et les paiements par carte via Stripe. Un acompte de 50% est demandé au lancement du projet, le solde est réglé à la livraison.
+      </div>
+    </div>
+
+    <div class="faq-item">
+      <button class="faq-question" onclick="toggleFaq(this)">
+        Est-ce que l'hébergement est inclus dans le prix ?
+        <span class="faq-icon">+</span>
+      </button>
+      <div class="faq-answer">
+        Le déploiement initial est inclus dans tous les packs. L'hébergement récurrent (serveur, domaine) dépend de votre choix d'infrastructure. Je vous conseille et configure la solution la plus adaptée à votre budget.
+      </div>
+    </div>
+
+    <div class="faq-item">
+      <button class="faq-question" onclick="toggleFaq(this)">
+        Puis-je modifier mon site moi-même après livraison ?
+        <span class="faq-icon">+</span>
+      </button>
+      <div class="faq-answer">
+        Oui ! Pour les sites avec panel admin, vous pouvez modifier vos textes, images et messages sans toucher au code. Je vous fournis une courte vidéo de prise en main à la livraison.
+      </div>
+    </div>
+
+    <div class="faq-item">
+      <button class="faq-question" onclick="toggleFaq(this)">
+        Que couvre exactement l'installation n8n (250 €) ?
+        <span class="faq-icon">+</span>
+      </button>
+      <div class="faq-answer">
+        Les frais d'installation couvrent la mise en place de l'instance n8n sur votre serveur (VPS, cloud, etc.), la sécurisation de l'accès, la connexion à vos outils existants, et une session de formation à la prise en main de votre workflow.
+      </div>
+    </div>
+
+    <div class="faq-item">
+      <button class="faq-question" onclick="toggleFaq(this)">
+        Proposez-vous des modifications après la livraison ?
+        <span class="faq-icon">+</span>
+      </button>
+      <div class="faq-answer">
+        Deux allers-retours de révisions sont inclus dans chaque prestation. Au-delà, les modifications sont facturées à 50 €/heure. Le support technique est inclus pendant 30 jours après la livraison (60 jours pour le Pack Elite, 90 jours pour le Pack Black Diamond).
+      </div>
+    </div>
+
+    <div class="faq-item">
+      <button class="faq-question" onclick="toggleFaq(this)">
+        Mes données sont-elles sécurisées avec n8n ?
+        <span class="faq-icon">+</span>
+      </button>
+      <div class="faq-answer">
+        Absolument. n8n est déployé en self-hosted sur votre propre serveur, ce qui signifie que vos données restent chez vous. Aucune donnée ne transite par des tiers. Je configure également un accès sécurisé par authentification.
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ─── CONTACT CTA ──────────────────── -->
+<section id="contact">
+  <h2 class="cta-title reveal">Prêt à démarrer<br><span style="color:var(--red)">votre projet ?</span></h2>
+  <p class="cta-sub reveal">Un appel suffit pour tout cadrer. Pas de formulaire, pas de délai — une réponse directe et rapide.</p>
+  <a href="tel:+33784619659" class="cta-phone-btn reveal">
+    <span class="phone-icon">📞</span>
+    07 84 61 96 59
+  </a>
+  <p class="cta-note reveal" style="margin-top:32px">Disponible du lundi au vendredi · Réponse rapide garantie</p>
+</section>
+
+<!-- ─── FOOTER ─────────────────────────── -->
+<footer>
+  <div class="footer-logo"><span>WEB</span>CRAFT<span>.</span></div>
+  <ul class="footer-links">
+    <li><a href="#services">Services</a></li>
+    <li><a href="#packs">Packs</a></li>
+    <li><a href="#automation">n8n</a></li>
+    <li><a href="#faq">FAQ</a></li>
+  </ul>
+  <p class="footer-copy">© 2025 WebCraft — Tous droits réservés</p>
+</footer>
+
+<script>
+  // ─── Custom cursor
+  const cursor = document.getElementById('cursor');
+  const ring = document.getElementById('cursor-ring');
+  let mx = 0, my = 0, rx = 0, ry = 0;
+  document.addEventListener('mousemove', e => { mx = e.clientX; my = e.clientY; });
+  function animCursor() {
+    cursor.style.left = mx + 'px'; cursor.style.top = my + 'px';
+    rx += (mx - rx) * .12; ry += (my - ry) * .12;
+    ring.style.left = rx + 'px'; ring.style.top = ry + 'px';
+    requestAnimationFrame(animCursor);
+  }
+  animCursor();
+  document.querySelectorAll('a, button').forEach(el => {
+    el.addEventListener('mouseenter', () => {
+      cursor.style.transform = 'translate(-50%,-50%) scale(2)';
+      ring.style.width = '52px'; ring.style.height = '52px';
+      ring.style.borderColor = 'var(--red)';
+    });
+    el.addEventListener('mouseleave', () => {
+      cursor.style.transform = 'translate(-50%,-50%) scale(1)';
+      ring.style.width = '36px'; ring.style.height = '36px';
+      ring.style.borderColor = 'var(--red-dim)';
+    });
+  });
+
+  // ─── FAQ toggle
+  function toggleFaq(btn) {
+    const item = btn.closest('.faq-item');
+    const isOpen = item.classList.contains('open');
+    document.querySelectorAll('.faq-item').forEach(i => i.classList.remove('open'));
+    if (!isOpen) item.classList.add('open');
+  }
+
+  // ─── Scroll reveal
+  const reveals = document.querySelectorAll('.reveal');
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.classList.add('visible');
+        observer.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.12 });
+  reveals.forEach(el => observer.observe(el));
+
+  // ─── Navbar hide on scroll
+  let lastScroll = 0;
+  const nav = document.querySelector('nav');
+  window.addEventListener('scroll', () => {
+    const curr = window.scrollY;
+    if (curr > 80 && curr > lastScroll) {
+      nav.style.transform = 'translateY(-100%)';
+      nav.style.transition = 'transform .3s ease';
+    } else {
+      nav.style.transform = 'translateY(0)';
+    }
+    lastScroll = curr;
+  });
+</script>
+</body>
+</html>
